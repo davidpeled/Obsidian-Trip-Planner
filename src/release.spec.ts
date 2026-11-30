@@ -1,7 +1,8 @@
 /**
  * The release scripts (scripts/bump-version.mjs, scripts/check-version.mjs), run for real against scratch copies of
- * the version files. The point: a release's version always lands in manifest.json (and the rest), and a
- * manifest that disagrees with the tag is caught before it ships.
+ * the version files. The point: a release's version always lands in manifest.json (and the rest), a
+ * manifest that disagrees with the tag is caught before it ships, and a pull request whose version files disagree
+ * (or don't move above the latest release) fails CI.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -33,6 +34,8 @@ const write = (name: string, data: unknown) => writeFileSync(path.join(dir, name
 const bump = (...tags: string[]) => execFileSync("node", [path.join(REPO, "scripts/bump-version.mjs"), "--dir", dir, ...tags], { encoding: "utf8" }).trim();
 const check = (version: string, ...flags: string[]) =>
   spawnSync("node", [path.join(REPO, "scripts/check-version.mjs"), version, "--dir", dir, ...flags], { encoding: "utf8" });
+const aligned = (...tags: string[]) =>
+  spawnSync("node", [path.join(REPO, "scripts/check-version.mjs"), "--aligned", "--dir", dir, ...tags], { encoding: "utf8" });
 const setManifestVersion = (version: string) => write("manifest.json", { ...read("manifest.json"), version });
 
 describe("bump-version", () => {
@@ -145,5 +148,43 @@ describe("check-version", () => {
     const result = spawnSync("node", [path.join(REPO, "scripts/check-version.mjs")], { encoding: "utf8" });
     expect(result.status).toBe(2);
     expect(result.stderr).toContain("Usage");
+  });
+});
+
+describe("check-version --aligned (the pull request gate)", () => {
+  it("passes when every file carries the manifest's version, newer than every tag", () => {
+    bump("0.1.5");
+    const result = aligned("0.1.4", "0.1.5");
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("0.1.6");
+  });
+
+  it("passes on agreement alone when given no tags", () => {
+    bump("0.1.5");
+    expect(aligned().status).toBe(0);
+  });
+
+  it("fails, naming package.json, when it disagrees with manifest.json", () => {
+    bump("0.1.5");
+    write("package.json", { ...read("package.json"), version: "0.1.1" });
+    const { status, stderr } = aligned();
+    expect(status).toBe(1);
+    expect(stderr).toContain('package.json version is "0.1.1", expected 0.1.6');
+  });
+
+  it("fails when versions.json has no entry for the manifest's version", () => {
+    bump("0.1.5");
+    write("versions.json", { "0.1.0": "1.7.2" });
+    const { status, stderr } = aligned();
+    expect(status).toBe(1);
+    expect(stderr).toContain('versions.json["0.1.6"]');
+  });
+
+  it("fails when the version is not above the latest tag, and names the fix", () => {
+    bump("0.1.5");
+    const { status, stderr } = aligned("0.1.6");
+    expect(status).toBe(1);
+    expect(stderr).toContain("not newer than the latest release 0.1.6");
+    expect(stderr).toContain("npm run version:next");
   });
 });
