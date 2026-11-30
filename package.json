@@ -1,6 +1,6 @@
 {
   "name": "obsidian-trip-planner",
-  "version": "0.1.4",
+  "version": "0.1.7",
   "description": "Obsidian plugin: create a structured folder per trip (flights, transportation, a note per day) and open any trip from a dashboard.",
   "main": "main.js",
   "scripts": {
@@ -11,7 +11,9 @@
     "deploy": "node scripts/install-vault.mjs",
     "link:vault": "node scripts/install-vault.mjs --link",
     "test:coverage": "vitest run --coverage",
-    "check:licenses": "node scripts/check-licenses.mjs"
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "check:version": "node scripts/check-version.mjs --aligned --git-tags",
+    "version:next": "node scripts/bump-version.mjs --git-tags"
   },
   "keywords": [
     "obsidian",
