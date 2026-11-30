@@ -109,6 +109,8 @@ Every push to `main` runs lint, tests and the build, tags the next patch version
 
 The release version is written into `manifest.json` (and `package.json`, `package-lock.json`, `versions.json`) by `scripts/bump-version.mjs`, in a release commit that is tagged but not pushed to `main`; the tag is the source of truth. Two checks use `scripts/check-version.mjs` to make sure Obsidian never sees a manifest that disagrees with its tag: one before tagging (every version file carries the release version), and one after publishing that downloads the `manifest.json` asset from the release itself and checks that. Either failing stops the release with a message naming the file. To ship a new minor or major, set the version in `manifest.json` and `package.json` above the latest tag; patch numbering continues from it. `src/release.spec.ts` tests both scripts.
 
+Every pull request must carry the version it will release. Obsidian looks for updates by reading `manifest.json` on `main`, so `main` has to equal the latest release. CI runs `npm run check:version`, which fails the PR when `manifest.json`, `package.json`, `package-lock.json` and `versions.json` disagree, or when their version is not above the latest release tag. Run `npm run version:next` to stamp the next patch version into all four files, and commit them.
+
 ## License
 
 [MIT](LICENSE) © 2026 David Peled
