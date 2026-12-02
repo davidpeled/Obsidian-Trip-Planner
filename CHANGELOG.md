@@ -6,6 +6,13 @@ Every merge to `main` publishes the next patch release, so each version below li
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-02
+
+### Changed
+- Dependencies: eslint 9 → 10, globals 16 → 17, eslint-plugin-obsidianmd 0.5 → 0.6.
+- CI: actions/checkout v7, setup-node v6, upload-artifact v7, dependency-review-action v5.
+- Replaces Dependabot PRs #11, #13, #14 and #16 to #19 (one release instead of seven).
+
 ## [0.1.9] - 2026-12-02
 
 ### Added
