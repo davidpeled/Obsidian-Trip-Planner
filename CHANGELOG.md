@@ -6,6 +6,11 @@ Every merge to `main` publishes the next patch release, so each version below li
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-30
+
+### Security
+- Dependencies: minimatch 11.0.10 → 11.0.31, which fixes GHSA-p9q2-3w37-w9wr. It is a development dependency and is not in the plugin bundle.
+
 ## [0.1.13] - 2026-12-25
 
 ### Changed
